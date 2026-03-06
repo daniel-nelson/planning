@@ -1,0 +1,200 @@
+---
+config:
+  layout: elk
+---
+erDiagram
+    User {
+        id integer PK
+        customer_source_id integer FK
+    }
+
+    UserProfile {
+        id integer PK
+        user_id integer FK
+        email citext
+        birth_year integer
+        given_name citext
+        last_name citext
+        phone_number encrypted
+        linked_in_url text
+        instagram_handle citext
+        twitter_handle citext
+    }
+
+    Client {
+        user_id integer FK
+    }
+
+    Candidate {
+        id integer PK
+        client_id integer FK "optional"
+        type candidate_type "FemaleCandidate | MaleCandidate | NonBinaryCandidate"
+        height_centimeters decimal "precision 5 scale 2"
+        attractiveness integer "1 to 10"
+        career_success integer "1 to 10"
+        emotional_quotient integer "1 to 10"
+        wants_children wants_children "no | either | yes"
+        has_children boolean
+        match_in_other_cities boolean
+        match_with_children match_with_children "no | last_resort | yes"
+        freeform_notes citext
+        frozen_eggs frozen_eggs "no | plan_to | yes (Female only)"
+        match_with_bald boolean "Female only"
+        match_with_short_hair boolean "Female only"
+        match_with_long_hair boolean "Female only"
+    }
+
+    CandidatePhoto {
+        id integer PK
+        candidate_id integer FK
+    }
+
+    MostImportantQualityInAMan {
+        id integer PK
+        candidate_id integer FK
+        position integer
+        body text
+    }
+
+    MostImportantQualityInAWoman {
+        id integer PK
+        candidate_id integer FK
+        position integer
+        body text
+    }
+
+    FreeTimeActivity {
+        id integer PK
+        candidate_id integer FK
+        name enum
+        other string
+    }
+
+    CandidateCity {
+        id integer PK
+        candidate_id integer FK
+        city_id integer FK
+    }
+
+    City {
+        id integer PK
+        home boolean
+        name string
+        stateOrProvince string
+        country enum
+    }
+
+    CustomerSource {
+        id integer PK
+        candidate_id integer FK
+        channel enum
+        other string
+    }
+
+    InternalUser {
+        id integer PK
+        firebase_uid text "unique"
+        email citext
+        given_name citext
+        last_name citext
+    }
+
+    Matchmaker {
+        id integer PK
+        internal_user_id integer FK
+    }
+
+    DateVenue {
+        id integer PK
+        client_id integer FK
+        name citext
+        address text
+    }
+
+    Match {
+        id integer PK
+        matchmaker_id integer FK
+        client_id integer FK
+        candidate_id integer FK
+        first_date_venue_id integer FK "optional"
+        clientPreference enum
+        candidatePreference enum
+        clientFirstDateStatus enum
+        candidateFirstDateStatus enum
+        notes text
+        deleted_at datetime
+    }
+
+    User ||--|| UserProfile : "profile"
+    User ||--|| Client : "client"
+    User ||--|| CustomerSource : "customerSource"
+
+    Client |o--|| Candidate : "candidate"
+
+    Candidate ||--o{ CandidatePhoto : "photos"
+    Candidate ||--o{ FreeTimeActivity : "freeTimeActivities"
+    Candidate ||--o{ CandidateCity : "cities"
+    Candidate ||--o{ MostImportantQualityInAMan : "mostImportantQualitiesInAMan"
+    Candidate ||--o{ MostImportantQualityInAWoman : "mostImportantQualitiesInAWoman"
+
+    TravelTime {
+        id integer PK
+        city1_id integer FK "city1_id lt city2_id"
+        city2_id integer FK
+        mode travel_mode "car | train | air"
+        duration_minutes integer
+    }
+
+    CandidateCity }o--|| City : "candidateCity"
+    TravelTime }o--|| City : "city1"
+    TravelTime }o--|| City : "city2"
+
+    MatchCommunication {
+        id integer PK
+        match_id integer FK
+        type mc_type "Client | Candidate"
+    }
+
+    MatchCommunicationInstance {
+        id integer PK
+        match_communication_id integer FK
+        instance_template_id integer FK "optional"
+        type mci_type "Text | Email | PhoneCall | Note"
+        source mci_source "client | candidate | matchmaker | system"
+    }
+
+    Campaign {
+        id integer PK
+        name citext
+    }
+
+    MatchCommunicationInstanceTemplate {
+        id integer PK
+        campaign_id integer FK
+        type mci_type "Text | Email | PhoneCall | Note"
+        source mci_source "client | candidate | matchmaker | system"
+        body text
+    }
+
+    InstanceTemplateTransition {
+        id integer PK
+        from_template_id integer FK
+        to_template_id integer FK
+        condition jsonb "branching logic"
+        delay_minutes integer
+    }
+
+    InternalUser ||--|| Matchmaker : "matchmaker"
+    Matchmaker ||--o{ Match : "matches"
+    Match }o--|| Client : "client"
+    Match }o--|| Candidate : "candidate"
+    Match }o--o| DateVenue : "firstDateVenue"
+    Client ||--o{ DateVenue : "dateVenues"
+
+    Match ||--o{ MatchCommunication : "communications"
+    MatchCommunication ||--o{ MatchCommunicationInstance : "instances"
+    MatchCommunicationInstance }o--o| MatchCommunicationInstanceTemplate : "template"
+
+    Campaign ||--o{ MatchCommunicationInstanceTemplate : "templates"
+    InstanceTemplateTransition }o--|| MatchCommunicationInstanceTemplate : "fromTemplate"
+    InstanceTemplateTransition }o--|| MatchCommunicationInstanceTemplate : "toTemplate"
