@@ -116,13 +116,18 @@ erDiagram
         matchmaker_id integer FK
         client_id integer FK
         candidate_id integer FK
-        first_date_venue_id integer FK "optional"
         clientPreference enum
         candidatePreference enum
-        clientFirstDateStatus enum
-        candidateFirstDateStatus enum
         notes text
         deleted_at datetime
+    }
+
+    FirstDate {
+        id integer PK
+        match_id integer FK
+        date_venue_id integer FK "optional"
+        clientStatus enum
+        candidateStatus enum
     }
 
     User ||--|| UserProfile : "profile"
@@ -188,7 +193,8 @@ erDiagram
     Matchmaker ||--o{ Match : "matches"
     Match }o--|| Client : "client"
     Match }o--|| Candidate : "candidate"
-    Match }o--o| DateVenue : "firstDateVenue"
+    Match ||--o| FirstDate : "firstDate"
+    FirstDate }o--o| DateVenue : "venue"
     Client ||--o{ DateVenue : "dateVenues"
 
     Match ||--o{ MatchCommunication : "communications"
