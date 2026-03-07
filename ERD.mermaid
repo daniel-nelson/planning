@@ -88,7 +88,7 @@ erDiagram
         id integer PK
         home boolean
         name string
-        stateOrProvince string
+        state_or_province string
         country enum
     }
 
@@ -124,8 +124,8 @@ erDiagram
         matchmaker_id integer FK
         client_id integer FK
         candidate_id integer FK
-        clientPreference enum
-        candidatePreference enum
+        client_preference enum
+        candidate_preference enum
         notes text
         deleted_at datetime
     }
@@ -134,8 +134,8 @@ erDiagram
         id integer PK
         match_id integer FK
         date_venue_id integer FK "optional"
-        clientStatus enum
-        candidateStatus enum
+        client_status enum
+        candidate_status enum
     }
 
     User ||--|| UserProfile : "profile"
