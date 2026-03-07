@@ -4,14 +4,13 @@ config:
 ---
 erDiagram
     User {
-        id integer PK
-        customer_source_id integer FK
+        id uuid PK
         timezone enum
     }
 
     UserProfile {
-        id integer PK
-        user_id integer FK
+        id uuid PK
+        user_id uuid FK
         email citext
         birth_year integer
         given_name citext
@@ -23,12 +22,13 @@ erDiagram
     }
 
     Client {
-        user_id integer FK
+        id uuid PK
+        user_id uuid FK
     }
 
     Candidate {
-        id integer PK
-        client_id integer FK "optional"
+        id uuid PK
+        client_id uuid FK "optional"
         type candidate_type "FemaleCandidate | MaleCandidate | NonBinaryCandidate"
         height_centimeters decimal "precision 5 scale 2"
         attractiveness integer "1 to 10"
@@ -46,61 +46,53 @@ erDiagram
     }
 
     Candidate__Photo {
-        id integer PK
-        candidate_id integer FK
+        id uuid PK
+        candidate_id uuid FK
     }
 
-    Candidate__MostImportantQualityInAMan {
-        id integer PK
-        candidate_id integer FK
-        position integer
-        body text
-    }
-
-    Candidate__MostImportantQualityInAWoman {
-        id integer PK
-        candidate_id integer FK
+    Candidate__MostImportantQuality {
+        type enum "MostImportantQualityInAMan | MostImportantQualityInAWoman"
+        id uuid PK
+        candidate_id uuid FK
         position integer
         body text
     }
 
     Candidate__FreeTimeActivityDescription {
-        id integer PK
-        candidate_id integer FK
+        id uuid PK
+        candidate_id uuid FK
         description citext
     }
 
-
-
     Candidate__FreeTimeActivityCategory {
-        id integer PK
-        candidate_id integer FK
+        id uuid PK
+        candidate_id uuid FK
         name enum "active_and_outdoors | arts_and_culture | music_and_nightlife | food_and_drink | mind_and_ideas | travel_and_exploration | tech_and_gaming | wellness_and_spirit | creative_and_maker | home_and_community"
     }
 
     CandidateCity {
-        id integer PK
-        candidate_id integer FK
-        city_id integer FK
+        id uuid PK
+        candidate_id uuid FK
+        city_id uuid FK
+        home boolean
     }
 
     City {
-        id integer PK
-        home boolean
+        id uuid PK
         name string
         state_or_province string
         country enum
     }
 
     CustomerSource {
-        id integer PK
-        candidate_id integer FK
+        id uuid PK
+        user_id uuid FK
         channel enum
         other string
     }
 
     InternalUser {
-        id integer PK
+        id uuid PK
         firebase_uid text "unique"
         email citext
         given_name citext
@@ -108,32 +100,32 @@ erDiagram
     }
 
     Matchmaker {
-        id integer PK
-        internal_user_id integer FK
+        id uuid PK
+        internal_user_id uuid FK
     }
 
     Client__DateVenue {
-        id integer PK
-        client_id integer FK
+        id uuid PK
+        client_id uuid FK
         name citext
         address text
     }
 
     Match {
-        id integer PK
-        matchmaker_id integer FK
-        client_id integer FK
-        candidate_id integer FK
-        client_preference enum
-        candidate_preference enum
+        id uuid PK
+        matchmaker_id uuid FK
+        client_id uuid FK
+        candidate_id uuid FK
+        candidate_preference enum "no | no_response | yes"
+        client_preference enum "no | yes"
         notes text
-        deleted_at datetime
+        deleted_at datetime "optional"
     }
 
     Match__FirstDate {
-        id integer PK
-        match_id integer FK
-        date_venue_id integer FK "optional"
+        id uuid PK
+        match_id uuid FK
+        date_venue_id uuid FK "optional"
         client_status enum
         candidate_status enum
     }
@@ -148,13 +140,12 @@ erDiagram
     Candidate ||--o{ Candidate__FreeTimeActivityDescription : "freeTimeActivities"
     Candidate ||--o{ Candidate__FreeTimeActivityCategory : "freeTimeActivityCategories"
     Candidate ||--o{ CandidateCity : "cities"
-    Candidate ||--o{ Candidate__MostImportantQualityInAMan : "mostImportantQualitiesInAMan"
-    Candidate ||--o{ Candidate__MostImportantQualityInAWoman : "mostImportantQualitiesInAWoman"
+    Candidate ||--o{ Candidate__MostImportantQuality : "mostImportantQualities"
 
     TravelTime {
-        id integer PK
-        city1_id integer FK "city1_id lt city2_id"
-        city2_id integer FK
+        id uuid PK
+        city1_id uuid FK "city1_id lt city2_id"
+        city2_id uuid FK
         mode travel_mode "car | train | air"
         duration_minutes integer
     }
@@ -163,39 +154,41 @@ erDiagram
     TravelTime }o--|| City : "city1"
     TravelTime }o--|| City : "city2"
 
-    Messaging__Message {
-        id integer PK
-        match_id integer FK
+    Match__Messaging__Campaign {
+        id uuid PK
+        match_id uuid FK
+        campaign_id uuid FK
         type mc_type "Client | Candidate"
     }
 
     Messaging__Message {
-        id integer PK
-        match_communication_id integer FK
-        instance_template_id integer FK "optional"
+        id uuid PK
+        match_communication_id uuid FK
+        instance_template_id uuid FK "optional"
         type mci_type "Text | Email | PhoneCall | Note"
         source mci_source "client | candidate | matchmaker | system"
         status enum "queued | sent"
+        sent_at datetime "optional"
     }
 
     Messaging__Campaign {
-        id integer PK
+        id uuid PK
         name citext
         type enum "first_date"
     }
 
     Messaging__MessageTemplate {
-        id integer PK
-        campaign_id integer FK
+        id uuid PK
+        campaign_id uuid FK
         type mci_type "Text | Email | PhoneCall | Note"
         source mci_source "client | candidate | matchmaker | system"
         body text
     }
 
     Messaging__MessageTemplateTransition {
-        id integer PK
-        from_template_id integer FK
-        to_template_id integer FK
+        id uuid PK
+        from_template_id uuid FK
+        to_template_id uuid FK
         condition jsonb "branching logic"
         delay_minutes integer
     }
@@ -208,8 +201,8 @@ erDiagram
     Match__FirstDate }o--o| Client__DateVenue : "venue"
     Client ||--o{ Client__DateVenue : "dateVenues"
 
-    Match ||--o{ Messaging__Message : "messages"
-    Messaging__Message ||--o{ Messaging__Message : "instances"
+    Match ||--o{ Match__Messaging__Campaign : "messages"
+    Match__Messaging__Campaign ||--o{ Messaging__Message : "messages"
     Messaging__Message }o--o| Messaging__MessageTemplate : "template"
 
     Messaging__Campaign ||--o{ Messaging__MessageTemplate : "templates"
