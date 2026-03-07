@@ -45,29 +45,29 @@ erDiagram
         match_with_long_hair boolean "Female only"
     }
 
-    CandidatePhoto {
+    Candidate__Photo {
         id integer PK
         candidate_id integer FK
     }
 
-    MostImportantQualityInAMan {
+    Candidate__MostImportantQualityInAMan {
         id integer PK
         candidate_id integer FK
         position integer
         body text
     }
 
-    MostImportantQualityInAWoman {
+    Candidate__MostImportantQualityInAWoman {
         id integer PK
         candidate_id integer FK
         position integer
         body text
     }
 
-    FreeTimeActivity {
+    Candidate__FreeTimeActivity {
         id integer PK
         candidate_id integer FK
-        name enum
+        name enum "active_and_outdoors | arts_and_culture | music_and_nightlife | food_and_drink | mind_and_ideas | travel_and_exploration | tech_and_gaming | wellness_and_spirit | creative_and_maker | home_and_community"
         other string
     }
 
@@ -105,7 +105,7 @@ erDiagram
         internal_user_id integer FK
     }
 
-    DateVenue {
+    Client__DateVenue {
         id integer PK
         client_id integer FK
         name citext
@@ -123,7 +123,7 @@ erDiagram
         deleted_at datetime
     }
 
-    FirstDate {
+    Match__FirstDate {
         id integer PK
         match_id integer FK
         date_venue_id integer FK "optional"
@@ -137,11 +137,11 @@ erDiagram
 
     Client |o--|| Candidate : "candidate"
 
-    Candidate ||--o{ CandidatePhoto : "photos"
-    Candidate ||--o{ FreeTimeActivity : "freeTimeActivities"
+    Candidate ||--o{ Candidate__Photo : "photos"
+    Candidate ||--o{ Candidate__FreeTimeActivity : "freeTimeActivities"
     Candidate ||--o{ CandidateCity : "cities"
-    Candidate ||--o{ MostImportantQualityInAMan : "mostImportantQualitiesInAMan"
-    Candidate ||--o{ MostImportantQualityInAWoman : "mostImportantQualitiesInAWoman"
+    Candidate ||--o{ Candidate__MostImportantQualityInAMan : "mostImportantQualitiesInAMan"
+    Candidate ||--o{ Candidate__MostImportantQualityInAWoman : "mostImportantQualitiesInAWoman"
 
     TravelTime {
         id integer PK
@@ -155,13 +155,13 @@ erDiagram
     TravelTime }o--|| City : "city1"
     TravelTime }o--|| City : "city2"
 
-    MatchCommunication {
+    Messaging__Message {
         id integer PK
         match_id integer FK
         type mc_type "Client | Candidate"
     }
 
-    MatchCommunicationInstance {
+    Messaging__Message {
         id integer PK
         match_communication_id integer FK
         instance_template_id integer FK "optional"
@@ -170,12 +170,13 @@ erDiagram
         status enum "queued | sent"
     }
 
-    Campaign {
+    Messaging__Campaign {
         id integer PK
         name citext
+        type enum "first_date"
     }
 
-    MatchCommunicationInstanceTemplate {
+    Messaging__MessageTemplate {
         id integer PK
         campaign_id integer FK
         type mci_type "Text | Email | PhoneCall | Note"
@@ -183,7 +184,7 @@ erDiagram
         body text
     }
 
-    InstanceTemplateTransition {
+    Messaging__MessageTemplateTransition {
         id integer PK
         from_template_id integer FK
         to_template_id integer FK
@@ -195,14 +196,14 @@ erDiagram
     Matchmaker ||--o{ Match : "matches"
     Match }o--|| Client : "client"
     Match }o--|| Candidate : "candidate"
-    Match ||--o| FirstDate : "firstDate"
-    FirstDate }o--o| DateVenue : "venue"
-    Client ||--o{ DateVenue : "dateVenues"
+    Match ||--o| Match__FirstDate : "firstDate"
+    Match__FirstDate }o--o| Client__DateVenue : "venue"
+    Client ||--o{ Client__DateVenue : "dateVenues"
 
-    Match ||--o{ MatchCommunication : "communications"
-    MatchCommunication ||--o{ MatchCommunicationInstance : "instances"
-    MatchCommunicationInstance }o--o| MatchCommunicationInstanceTemplate : "template"
+    Match ||--o{ Messaging__Message : "messages"
+    Messaging__Message ||--o{ Messaging__Message : "instances"
+    Messaging__Message }o--o| Messaging__MessageTemplate : "template"
 
-    Campaign ||--o{ MatchCommunicationInstanceTemplate : "templates"
-    InstanceTemplateTransition }o--|| MatchCommunicationInstanceTemplate : "fromTemplate"
-    InstanceTemplateTransition }o--|| MatchCommunicationInstanceTemplate : "toTemplate"
+    Messaging__Campaign ||--o{ Messaging__MessageTemplate : "templates"
+    Messaging__MessageTemplateTransition }o--|| Messaging__MessageTemplate : "fromTemplate"
+    Messaging__MessageTemplateTransition }o--|| Messaging__MessageTemplate : "toTemplate"
