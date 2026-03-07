@@ -6,6 +6,7 @@ erDiagram
     User {
         id integer PK
         customer_source_id integer FK
+        timezone enum
     }
 
     UserProfile {
@@ -166,6 +167,7 @@ erDiagram
         instance_template_id integer FK "optional"
         type mci_type "Text | Email | PhoneCall | Note"
         source mci_source "client | candidate | matchmaker | system"
+        status enum "queued | sent"
     }
 
     Campaign {
