@@ -64,11 +64,18 @@ erDiagram
         body text
     }
 
-    Candidate__FreeTimeActivity {
+    Candidate__FreeTimeActivityDescription {
+        id integer PK
+        candidate_id integer FK
+        description citext
+    }
+
+
+
+    Candidate__FreeTimeActivityCategory {
         id integer PK
         candidate_id integer FK
         name enum "active_and_outdoors | arts_and_culture | music_and_nightlife | food_and_drink | mind_and_ideas | travel_and_exploration | tech_and_gaming | wellness_and_spirit | creative_and_maker | home_and_community"
-        other string
     }
 
     CandidateCity {
@@ -138,7 +145,8 @@ erDiagram
     Client |o--|| Candidate : "candidate"
 
     Candidate ||--o{ Candidate__Photo : "photos"
-    Candidate ||--o{ Candidate__FreeTimeActivity : "freeTimeActivities"
+    Candidate ||--o{ Candidate__FreeTimeActivityDescription : "freeTimeActivities"
+    Candidate ||--o{ Candidate__FreeTimeActivityCategory : "freeTimeActivityCategories"
     Candidate ||--o{ CandidateCity : "cities"
     Candidate ||--o{ Candidate__MostImportantQualityInAMan : "mostImportantQualitiesInAMan"
     Candidate ||--o{ Candidate__MostImportantQualityInAWoman : "mostImportantQualitiesInAWoman"
